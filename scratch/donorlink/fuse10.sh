@@ -1,0 +1,10 @@
+#!/bin/bash
+# parts of a model set (mklists.py) -> submission: attribution = mean log probabilities of the trees TX (half of the weight) and the dense nets NS (the other half, all seeds alike); detector = trees DX and dense nets ND, equal weights; then twice final1.py (composition, tilt, shared-record evidence): first pass with the composition of the simulated moments (post17.py), then the composition is estimated a second time from the row likelihoods of this first pass (mlcomp.py), the mean of both compositions (avgc.py) goes into the second pass (weights of the shared-record evidence there: judged without labels on the real test rows, scratch/links/asm.py and evf.py; the first pass needs no evidence); export4.py writes the file
+# usage: fuse10.sh SET "TREE SEEDS" "NET SEEDS" "DETECTOR NET SEEDS" NAME COMPOSITION [REFERENCE.csv] ; env TILT (sets of qt.py), POOLS, BASE = model set for the tables that SET does not hold (retrain.sh)
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."; export PYTHONPATH=. PYTHONIOENCODING=utf-8 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 HSF=scratch/donorlink/hs_k1.npz STRICT=1; D=scratch/donorlink; P=".venv/Scripts/python -W ignore $D"; Q=".venv/Scripts/python -W ignore scratch/links"; S=$1; N=$5; a=""; d=""
+w() { awk -v a=$(echo $1 | wc -w) 'BEGIN{printf "%.6f",1/a}'; }
+b() { echo "$1$S$2${BASE:+|$1$BASE$2}"; }
+for s in $2; do a="$a+$(b TX $s)*$(w "$2")"; d="$d+$(b DX $s)*$(w "$2")"; done; for s in $3; do a="$a+$(b NS $s)*$(w "$3")"; done; for s in $4; do d="$d+$(b ND $s)*$(w "$4")"; done; a=${a#+}; d=${d#+}; T=${TILT:--}; Z=${POOLS:-z150,z152,z154}
+# finished passes of an interrupted run are not used again
+rm -f $D/final_$N.npz $D/final_${N}p.npz $D/post10_${N}m.npz $D/post10_${N}c.npz
+$P/avgg.py XA$N "K=$a;C=$a;B=$a;A=$a;V=$a" && $P/avgg.py XD$N "K=$d;C=$d;B=$d;A=$d;V=$d" && EA=0 DET=XD$N $P/final1.py ${N}p XA$N $6 $T $Z 3 && SAVE=${N}m $Q/mlcomp.py ${N}p $6 all && $Q/avgc.py ${N}c $6 ${N}m && EA=.9 EAD=1.2 E6=.5 KW=0 DET=XD$N $P/final1.py $N XA$N ${N}c $T $Z 3 && $P/export4.py $N $N.csv $7

@@ -1,0 +1,7 @@
+#!/bin/bash
+# check of the finished inputs before the training: training reals against unseen reals (realshift.py) and values that unseen reals have but training reals never (atomt.py), all tables. Ends with an error when an input is far off (a leak like the one of Dec 25 in pairg.py).
+# usage: LKPF=POSTERIOR.npz checkin.sh LKX LKX5 ; env ZV (234) ZA (235) = one V and one A batch
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."; export PYTHONPATH=. PYTHONIOENCODING=utf-8 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 POST=$LKPF; P=".venv/Scripts/python -W ignore scratch/links"; O=scratch/links/logs/checkin; mkdir -p scratch/links/logs; rm -f $O.*; V=${ZV:-234}; A=${ZA:-235}
+for q in "a $1 $V T20,T37,T07,T21,T18,T01" "b $1 $V T35,T04,T10,T02,T05,T11" "c $1 $V T12,T09,T22,T24,T29,T34" "d $1 $A T17,T31,T03,T25,T32,T14,T27,T13,T16,T26" "e $1 $A T08,T28,T15,T30,T33,T38,T19"; do set -- "$1" "$2" $q; { LKDIR=$4 $P/realshift.py $5 $6 7 && LKDIR=$4 $P/atomt.py $5 $6; } > $O.$3 2>&1 & done; wait; LKDIR=$2 $P/realshift.py $A T36,T23,T06 7 > $O.k 2>&1
+cat $O.*; n=$(cat $O.* | grep -c "mean KS statistic"); bad=$(cat $O.* | grep "mean KS statistic" | grep -v "above: 0 " | wc -l); lk=$(cat $O.* | grep "hold-out" | awk '{if ($3+0>.08) print $1}' | tr '\n' ' ')
+echo "tables checked $n, with inputs far off: $bad, with values that only unseen reals have (> 8 % of them): ${lk:-none}"; [ "$n" = 38 ] && [ "$bad" = 0 ] && [ -z "$lk" ]

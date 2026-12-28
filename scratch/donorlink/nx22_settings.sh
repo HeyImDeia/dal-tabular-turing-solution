@@ -1,0 +1,10 @@
+# settings of NX22 (read by more7.sh): as in NX21, but the long attribution nets of the 15 A and B tables are trained once more on all batches (NX20's and those of stage 4) and also serve a part of the columns 1 2 4 5, and two more tables (T25 T03) get the longer detector trees
+. scratch/donorlink/nx21_settings.sh
+XSTEPS="longf long"
+export PREV=${PREV:-NX21} BLF=scratch/donorlink/logs/all_${N:-NX22}.list GL=GN    # finished steps of NX21 count ; set letter of the new nets
+# step longf: detector trees 300 -> 800 rounds (as in the step longd of NX21, on NX20's batches) for T25 and T03, the two B tables that still had 300. In all ten A and B tables tested on unseen batches this took 10 to 15 % off the detection loss (T13 +.0005, T08 +.0005, T32 +.0009, T15 +.0004). The V tables T05 T07 T04 (six batches) were planned too and left out on Dec 27, 21:00: tested on two unseen batches 800 rounds bring nothing there (1e-4 AUC: T05 -.1 +- 1.2, T07 +1.3 +- 1.4)
+export DTF=DV DRF=T25,T03 DRRF=800 USE="$USE longf"
+# columns 1 2 4 5 of the 15 tables of the step long: half trees, a quarter short nets, a quarter long nets (more6.sh, switch SHM ; NX21: half trees, half short nets). Two unseen batches, 1e-4 AUC in these columns: z260 with NX21's long nets +2.5 +- .4 (45 cells), honest batch z544 with nets on twice the batches +3.2 +- .3 ; real labelled rows +.5 +- .3 over all columns. No training
+export SHM=.5
+# dropout of the long nets: none for all tables but T25 (NX21: .1/.05 for eleven of them). With twice the batches the nets need less of it. Rules fixed before the results, 1e-4 AUC in the columns 3 6 7 8 9 (exact rule of the last step), none against .1/.05: honest batch z544 T13 +3.1 +- .4, T17 +2.6 +- .6 (24 and 18 batches) ; unseen batch z269 T31 T28 T16 T30 +2.0 +- .2, every one of the 14 columns better ; columns 1 2 4 5 +1.0 +- .3 ; labelled rows (7 cells) neutral. T25 (1,468 visible rows) keeps .2/.1, not tested again. 32,000 steps: +.4 +- .2, not worth it, 16,000 stay
+export LDO=b:0/0,a:0/0,T25:.2/.1

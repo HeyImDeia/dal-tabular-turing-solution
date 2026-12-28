@@ -1,0 +1,7 @@
+#!/bin/bash
+# composition k3 of the test (how many rows of which generator in every table), last estimate of the pipeline: scores with all inputs of the final models (zc7.py: trees of one group of batches score the next group, no model sees a copy of a row it scores), then post17.py (moment functions at the shares of the test, errors inside the generators and between trained copies, known numbers of real rows, design rules, parallel tempering); post17.py prints the check against the known totals
+# usage: k3.sh LKX LKX5 [NEWNAME k3] [table jobs 2] ; LKX5 = inputs with the exact copy rules for T36 T23 T06 ; env SK SB SA SV = batch groups for the table groups T36.., T17.., T13.., the others; NJ threads per table (4)
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."; export PYTHONPATH=. PYTHONIOENCODING=utf-8 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 NJ=${NJ:-4}; N=${3:-k3}; J=${4:-2}; P=".venv/Scripts/python -W ignore scratch/links"; export C2=${N}s
+SK=${SK:-232+236@0123,233+238@0123,240+242@0123}; SB=${SB:-232+237@0123,235+239@0123,241+244@0123}; SA=${SA:-235@0123,239@0123,244@0123}; SV=${SV:-234@0123,243@0123,249@0123}
+z() { LKDIR=$1 $P/zc7.py $2 $3 ${NT:-300} $J 3; }
+z $2 $SK T36,T23,T06 && z $1 $SK T27,T14 && z $1 $SB T17,T31,T03,T25,T32 && z $1 $SA T15,T38,T30,T13,T16,T26,T08,T28,T33,T19 && z $1 $SV T20,T37,T07,T21,T18,T01,T35,T04,T10,T02,T05,T11,T12,T09,T22,T24,T29,T34 && $P/post17.py $N $C2

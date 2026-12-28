@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+
+# logins
+.env
+kaggle.json
+
+# environments and downloads (setup_env.sh, scratch/kumo/get.sh)
+.venv*/
+/scratch/challenge/
+/scratch/kumo/dl/
+/scratch/kumo/pkg/
+/scratch/kumo/weights/
+
+# competition data: comes from Kaggle (python -m src.data)
+/data/
+
+# everything a build writes
+/submissions/
+/models/
+/reports/
+/catboost_info/
+/scratch/donorlink/*/
+!/scratch/donorlink/env/
+/scratch/links/*/
+!/scratch/links/wjsite/
+/scratch/ideas/*/
+!/scratch/ideas/kl/
+/scratch/g6hunt/*/
+*.log
+*.pkl
+*.npy
+*.parquet
+*.npz
+
+# small constants that belong to the code
+!/scratch/g6_bounds.npz
+!/scratch/donorlink/const.npz
+!/scratch/donorlink/cutA.npz
+!/scratch/donorlink/cutB.npz

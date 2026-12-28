@@ -1,0 +1,5 @@
+#!/bin/bash
+# many-level category columns as classes (icp4.py) for several tables and batches. usage: hiq.sh "T23 T06" "232,235,.." "sis own" [MODE=C] ; env FROM (folder of the build, default this one), MEMF ; -> dens/cl<sis|own><MODE>z<N>
+R0="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; cd "${FROM:-$R0}"; M=$(cygpath -m "$R0" 2>/dev/null || echo "$R0"); case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=";";; *) SEP=:;; esac; export PYTHONPATH=".$SEP$M" PYTHONIOENCODING=utf-8 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1 POOLP=${POOLP:-.9} LKPF=${LKPF:-scratch/donorlink/post10_k2.npz} PYTORCH_CUDA_ALLOC_CONF=per_process_memory_fraction:${MEMF:-.3},garbage_collection_threshold:0.5 MODE=${4:-C}
+L=$M/scratch/links/logs/hiq.log; e=0
+for T in $1; do for N in ${2//,/ }; do for s in $3; do REPOFF=$((4+4*N)) POOLSET=z$N HALFDIR=halfz$N AUG=augz$N VL=1 G5FILE=1 G9BIN=1 MCZ=3000 SRC=$s .venv/Scripts/python -W ignore $M/scratch/links/icp4.py cl$s${MODE}z$N 0,1,2,3 $T >> $L 2>&1 || { echo "$(date +%T) ERROR $T $N $s" >> $L; e=1; }; done; done; done; echo "$(date +%T) end hiq $*" >> $L; exit $e
